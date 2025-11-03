@@ -1,0 +1,63 @@
+<header>
+  <h1>Carpool App Smoke Test</h1>
+  <p>Quick verification of backend API availability and basic frontend integration.</p>
+</header>
+<main>
+  <section id="status">
+    <h2>System Status</h2>
+    <p id="overall-status">Checking system status...</p>
+  </section>
+  <section id="api-tests">
+    <h2>API Endpoint Checks</h2>
+    <ul id="api-results">
+      <li>Loading API test results...</li>
+    </ul>
+  </section>
+</main>
+<footer>
+  <small>© 2024 Carpool Application Smoke Test</small>
+</footer>
+<script>
+  const apiEndpoints = [
+    { name: 'User Authentication', path: '/api/auth/status' },
+    { name: 'Ride Management', path: '/api/rides/status' },
+    { name: 'Messaging Service', path: '/api/messages/status' },
+    { name: 'Payment Processing', path: '/api/payments/status' },
+    { name: 'Admin Dashboard', path: '/api/admin/status' }
+  ];
+
+  async function checkEndpoint(name, path) {
+    try {
+      const response = await fetch(path, { method: 'GET', cache: 'no-store' });
+      if (!response.ok) throw new Error(`HTTP ${response.status}`);
+      const data = await response.json();
+      return { name, status: 'OK', detail: data.message || 'Success' };
+    } catch (error) {
+      return { name, status: 'FAIL', detail: error.message };
+    }
+  }
+
+  async function runSmokeTests() {
+    const resultsContainer = document.getElementById('api-results');
+    resultsContainer.innerHTML = '';
+    const checks = apiEndpoints.map(ep => checkEndpoint(ep.name, ep.path));
+    const results = await Promise.all(checks);
+
+    let allOk = true;
+    results.forEach(({ name, status, detail }) => {
+      if (status !== 'OK') allOk = false;
+      const li = document.createElement('li');
+      li.textContent = `${name}: ${status} (${detail})`;
+      li.style.color = status === 'OK' ? 'green' : 'red';
+      resultsContainer.appendChild(li);
+    });
+
+    const overallStatus = document.getElementById('overall-status');
+    overallStatus.textContent = allOk ? 'All systems operational.' : 'Some systems are experiencing issues.';
+    overallStatus.style.color = allOk ? 'green' : 'red';
+  }
+
+  window.addEventListener('load', () => {
+    runSmokeTests();
+  });
+</script>
